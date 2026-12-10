@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Bell,
+  BookOpen,
   Check,
   FileKey2,
   HeartPulse,
@@ -41,6 +42,7 @@ const SECTION_META: Record<AppSection, { label: string; breadcrumb: string }> = 
   policies: { label: 'Release Policies', breadcrumb: 'Governance / Release Policies' },
   claims: { label: 'Claim Portal', breadcrumb: 'Escalation / Claim & Legacy Portal' },
   audit: { label: 'Audit & Outbox', breadcrumb: 'Verification / Audit Trail & Outbox' },
+  about: { label: 'About & Guide', breadcrumb: 'Handbook / About Aeterna Vault & User Guide' },
 };
 
 export function AppShell({
@@ -93,6 +95,7 @@ export function AppShell({
       icon: Bell,
       count: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
     },
+    { id: 'about', label: 'About & Guide', icon: BookOpen },
   ];
 
   const handleNavClick = (id: AppSection) => {

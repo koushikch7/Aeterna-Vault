@@ -1,0 +1,87 @@
+AETERNA VAULT SOURCE-AVAILABLE PERSONAL-USE LICENSE
+Version 1.0
+
+Copyright (c) 2026 Koushik Chalasani (Author & Repository Owner: koushik.ch7@gmail.com)
+All rights reserved.
+
+================================================================================
+1. GRANT OF LIMITED "AS-IS" PERSONAL-USE PERMISSION
+================================================================================
+
+Subject to the terms and conditions of this License, the Author hereby grants
+you a limited, non-exclusive, non-transferable, non-sublicensable, revocable
+license to:
+
+  (a) View, read, and audit the Source Code of this Software for transparency,
+      security verification, and educational understanding; and
+  (b) Download, install, self-host, and run the Software strictly AS-IS
+      (unmodified) solely for your own personal, private, non-commercial use.
+
+This permission applies ONLY if you retain all copyright notices, author
+attributions, brand identifiers ("Aeterna Vault"), and a verbatim copy of this
+LICENSE file in all copies or deployments of the Software.
+
+================================================================================
+2. RESTRICTIONS — PRIOR WRITTEN AUTHORIZATION MANDATORY
+================================================================================
+
+You may NOT, directly or indirectly, perform any of the following actions
+WITHOUT obtaining PRIOR EXPRESS WRITTEN APPROVAL and/or a separate Commercial
+or Customization License from the Author:
+
+  (a) COMMERCIAL USE: Use the Software, in whole or in part, for any commercial
+      purpose, including but not limited to offering hosted SaaS, paid
+      subscriptions, freemium services, ad-supported deployments, consulting
+      deliverables, internal business/enterprise operations, or bundling with
+      any commercial product or service.
+  (b) MODIFICATION & CUSTOMIZATION: Modify, alter, customize, translate, adapt,
+      rebrand, white-label, remove attribution from, or create derivative works
+      based upon the Software or its architecture for distribution or deployment.
+  (c) REDISTRIBUTION & REPLICATION: Redistribute, resell, sublicense, mirror
+      for public hosting, or publish competing or cloned versions of the
+      Software (whether free or paid).
+
+================================================================================
+3. COMMERCIAL LICENSING & CUSTOMIZATION APPROVAL
+================================================================================
+
+To request prior written approval for customization, enterprise deployment,
+white-labeling, or commercial licensing, contact the Author directly:
+
+  Author:  Koushik Chalasani (GitHub Repository Owner)
+  Email:   koushik.ch7@gmail.com
+
+No verbal permission, GitHub fork, or third-party statement constitutes
+authorization. Permission is valid only when granted explicitly in writing by
+the Author.
+
+================================================================================
+4. RESERVATION OF RIGHTS & TRADEMARKS
+================================================================================
+
+All title, ownership rights, and intellectual property rights in and to the
+Software, its documentation, and the "Aeterna Vault" name and visual assets
+remain exclusively with the Author. This License does not grant any trademark,
+service mark, or logo rights except as required to preserve original attribution
+in unmodified personal deployments.
+
+================================================================================
+5. TERMINATION
+================================================================================
+
+Any breach of Section 1 or Section 2 automatically and immediately terminates
+your rights under this License. Upon termination, you must immediately cease
+all use and destroy all unauthorized copies or hosted deployments of the
+Software.
+
+================================================================================
+6. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
+================================================================================
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, DATA RECOVERY, AND NON-INFRINGEMENT. IN NO
+EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.

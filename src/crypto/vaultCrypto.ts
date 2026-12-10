@@ -343,6 +343,20 @@ export async function createMasterVaultCredentials(
 }
 
 /**
+ * Constant-time UTF-8 string comparison to avoid timing side-channels on auth hash checks.
+ */
+export function constantTimeEqual(a: string, b: string): boolean {
+  const bytesA = textEncoder.encode(a);
+  const bytesB = textEncoder.encode(b);
+  const maxLen = Math.max(bytesA.length, bytesB.length);
+  let diff = bytesA.length ^ bytesB.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (bytesA[i] ?? 0) ^ (bytesB[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+/**
  * Unlocks an existing Master Vault using the user's passphrase.
  * Throws if passphrase is invalid or ciphertext fails GCM tag verification.
  */
@@ -356,7 +370,7 @@ export async function unlockMasterVault(
 ): Promise<Uint8Array> {
   const saltBytes = base64ToBytes(masterSaltB64);
   const candidateHash = await computeAuthHash(passphrase, saltBytes, iterations);
-  if (candidateHash !== passwordAuthHash) {
+  if (!constantTimeEqual(candidateHash, passwordAuthHash)) {
     throw new Error('Incorrect master passphrase.');
   }
   const kek = await deriveKeyEncryptionKey(passphrase, saltBytes, iterations);

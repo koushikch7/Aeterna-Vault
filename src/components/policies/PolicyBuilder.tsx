@@ -11,6 +11,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { POLICY_DEFAULTS } from '../../config/defaults';
 import {
   calculateRequiredQuorum,
   computeNomineePoolHealth,
@@ -83,13 +84,15 @@ export function PolicyBuilder({
   // Policy draft fields
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [inactivityDays, setInactivityDays] = useState(30);
-  const [alertIntervalDays, setAlertIntervalDays] = useState(7);
-  const [vetoWindowDays, setVetoWindowDays] = useState(7);
-  const [quorumType, setQuorumType] = useState<QuorumType>('PERCENTAGE');
-  const [quorumPercent, setQuorumPercent] = useState(75);
+  const [inactivityDays, setInactivityDays] = useState<number>(POLICY_DEFAULTS.inactivityDays);
+  const [alertIntervalDays, setAlertIntervalDays] = useState<number>(
+    POLICY_DEFAULTS.alertIntervalDays
+  );
+  const [vetoWindowDays, setVetoWindowDays] = useState<number>(POLICY_DEFAULTS.vetoWindowDays);
+  const [quorumType, setQuorumType] = useState<QuorumType>(POLICY_DEFAULTS.quorumType);
+  const [quorumPercent, setQuorumPercent] = useState<number>(POLICY_DEFAULTS.quorumPercent);
   const [customThresholdCount, setCustomThresholdCount] = useState(2);
-  const [requireProofDoc, setRequireProofDoc] = useState(true);
+  const [requireProofDoc, setRequireProofDoc] = useState<boolean>(POLICY_DEFAULTS.requireProofDoc);
   const [assignedNomineeIds, setAssignedNomineeIds] = useState<string[]>([]);
   const [draftRules, setDraftRules] = useState<DraftRule[]>([]);
   const [saving, setSaving] = useState(false);
@@ -100,13 +103,13 @@ export function PolicyBuilder({
     setEditingId('NEW');
     setName('');
     setDescription('');
-    setInactivityDays(30);
-    setAlertIntervalDays(7);
-    setVetoWindowDays(7);
-    setQuorumType('PERCENTAGE');
-    setQuorumPercent(75);
+    setInactivityDays(POLICY_DEFAULTS.inactivityDays);
+    setAlertIntervalDays(POLICY_DEFAULTS.alertIntervalDays);
+    setVetoWindowDays(POLICY_DEFAULTS.vetoWindowDays);
+    setQuorumType(POLICY_DEFAULTS.quorumType);
+    setQuorumPercent(POLICY_DEFAULTS.quorumPercent);
     setCustomThresholdCount(Math.max(1, Math.min(2, verifiedIds.length)));
-    setRequireProofDoc(true);
+    setRequireProofDoc(POLICY_DEFAULTS.requireProofDoc);
     setAssignedNomineeIds(verifiedIds);
     setDraftRules([]);
     setError(null);

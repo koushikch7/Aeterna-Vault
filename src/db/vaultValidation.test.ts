@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  VAULT_STATE_LIMITS,
+  validateBase64Payload,
   validateBlobId,
   validateEncryptedVaultItem,
+  validateEntityId,
   validateNomineeInput,
   validatePolicyInput,
   validateVaultStatePayload,
@@ -46,7 +49,7 @@ test('validateEncryptedVaultItem rejects missing wrappedDekB64', () => {
   assert.equal(res.valid, false);
 });
 
-test('validateNomineeInput validates email and status', () => {
+test('validateNomineeInput validates email, status, and rejects privateKey leakage', () => {
   assert.equal(
     validateNomineeInput({ id: 'nom_1', name: 'Marcus', email: 'm@example.com', status: 'VERIFIED' }).valid,
     true
@@ -55,6 +58,15 @@ test('validateNomineeInput validates email and status', () => {
     validateNomineeInput({ id: 'nom_1', name: 'Marcus', email: 'not-an-email', status: 'VERIFIED' }).valid,
     false
   );
+  const leaked = validateNomineeInput({
+    id: 'nom_1',
+    name: 'Marcus',
+    email: 'm@example.com',
+    status: 'VERIFIED',
+    privateKey: 'raw-pkcs8-secret',
+  });
+  assert.equal(leaked.valid, false);
+  assert.match(leaked.error ?? '', /Zero-knowledge violation/);
 });
 
 test('validatePolicyInput enforces inactivity bounds and quorum type', () => {
@@ -68,17 +80,49 @@ test('validatePolicyInput enforces inactivity bounds and quorum type', () => {
   );
 });
 
-test('validateVaultStatePayload checks nested arrays', () => {
+test('validateVaultStatePayload checks nested arrays, user secret keys, and array size ceilings', () => {
   const ok = validateVaultStatePayload({
     vaultItems: [validEncryptedItem],
     nominees: [{ id: 'nom_1', name: 'Marcus', email: 'm@example.com', status: 'VERIFIED' }],
     policies: [{ id: 'pol_1', name: 'Estate', inactivityDays: 30, quorumType: 'ALL' }],
   });
   assert.equal(ok.valid, true);
+
+  const userSecretLeak = validateVaultStatePayload({
+    user: { masterPassphrase: 'should-never-reach-server' },
+    vaultItems: [],
+    nominees: [],
+    policies: [],
+  });
+  assert.equal(userSecretLeak.valid, false);
+  assert.match(userSecretLeak.error ?? '', /Zero-knowledge violation/);
+
+  const oversized = validateVaultStatePayload({
+    vaultItems: [],
+    nominees: [],
+    policies: [],
+    notifications: new Array(VAULT_STATE_LIMITS.notifications + 1).fill({ id: 'n' }),
+  });
+  assert.equal(oversized.valid, false);
+  assert.match(oversized.error ?? '', /exceeds maximum allowed size/);
 });
 
-test('validateBlobId rejects path traversal characters', () => {
+test('validateBlobId and validateEntityId reject traversal and injection characters', () => {
   assert.equal(validateBlobId('blob_itm_123_1700000000'), true);
   assert.equal(validateBlobId('../etc/passwd'), false);
   assert.equal(validateBlobId(''), false);
+
+  assert.equal(validateEntityId('itm_abc-123:456'), true);
+  assert.equal(validateEntityId('../drop-table'), false);
+  assert.equal(validateEntityId('id with spaces'), false);
+  assert.equal(validateEntityId('a'.repeat(129)), false);
+});
+
+test('validateBase64Payload validates strict Base64 syntax in linear time', () => {
+  assert.equal(validateBase64Payload('YWJjZA=='), true);
+  assert.equal(validateBase64Payload('d3JhcHBlZA=='), true);
+  assert.equal(validateBase64Payload('not-valid-base64!@#'), false);
+  assert.equal(validateBase64Payload('YWJj='), false);
+  assert.equal(validateBase64Payload('==YWJj'), false);
+  assert.equal(validateBase64Payload(''), false);
 });

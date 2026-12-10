@@ -1,0 +1,43 @@
+name: CI & Security Checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Unit Tests, License Integrity & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify license & provenance integrity
+        run: npm run verify:license
+
+      - name: Strict TypeScript check
+        run: npm run lint
+
+      - name: Run full cryptographic & API unit test suite
+        run: npm test
+
+      - name: Production frontend build
+        run: npm run build
+
+      - name: Dependency vulnerability check (high/critical advisory report)
+        run: npm audit --omit=dev --audit-level=high || true

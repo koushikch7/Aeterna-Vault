@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   Clock,
   Eye,
@@ -41,6 +42,7 @@ interface VaultUnlockScreenProps {
   }) => Promise<void>;
   onLoadDemoPersona: () => Promise<void>;
   onResetVault: () => Promise<void>;
+  onOpenAboutGuide?: () => void;
 }
 
 const ARCHITECTURE_PILLARS = [
@@ -77,6 +79,7 @@ export function VaultUnlockScreen({
   onCreateVault,
   onLoadDemoPersona,
   onResetVault,
+  onOpenAboutGuide,
 }: VaultUnlockScreenProps) {
   const [mode, setMode] = useState<'unlock' | 'create'>(existingUser ? 'unlock' : 'create');
   const [fullName, setFullName] = useState(authUser?.displayName ?? '');
@@ -178,8 +181,20 @@ export function VaultUnlockScreen({
             Aeterna Vault
           </span>
         </div>
-        <div className="text-xs text-slate-500 font-mono hidden sm:block whitespace-nowrap">
-          AES-256-GCM · PBKDF2-SHA256 (600k) · Shamir GF(2⁸)
+        <div className="flex items-center gap-4">
+          <div className="text-xs text-slate-500 font-mono hidden md:block whitespace-nowrap">
+            AES-256-GCM · PBKDF2-SHA256 (600k) · Shamir GF(2⁸)
+          </div>
+          {onOpenAboutGuide && (
+            <button
+              type="button"
+              onClick={onOpenAboutGuide}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:border-blue-600 hover:text-blue-700 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+              About &amp; User Guide
+            </button>
+          )}
         </div>
       </header>
 

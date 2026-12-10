@@ -49,8 +49,13 @@ import { NomineeRegistry } from './components/nominees/NomineeRegistry';
 import { PolicyBuilder } from './components/policies/PolicyBuilder';
 import { ClaimPortal } from './components/claim/ClaimPortal';
 import { AuditAndOutboxView } from './components/audit/AuditAndOutboxView';
+import { AboutGuideView } from './components/about/AboutGuideView';
 import { TimeMachineDrawer } from './components/dev/TimeMachineDrawer';
 import { AeternaLogo, EASE_OUT_EXPO } from './components/visuals/VaultInfographics';
+import {
+  FirstTimeSetupWizard,
+  type SetupStatusData,
+} from './components/setup/FirstTimeSetupWizard';
 
 function VaultApp() {
   const { authUser, authLoading, authError, signInWithGoogle, signOutUser, getIdToken } = useAuth();
@@ -64,6 +69,7 @@ function VaultApp() {
 
   const [activeSection, setActiveSection] = useState<AppSection>('vault');
   const [activePersona, setActivePersona] = useState<ActivePersona>({ kind: 'OWNER' });
+  const [showPreAuthAbout, setShowPreAuthAbout] = useState(false);
 
   // Modals & notifications
   const [showItemModal, setShowItemModal] = useState(false);
@@ -1084,6 +1090,18 @@ function VaultApp() {
 
   // Locked or uninitialized screen
   if (!dbState.user || !masterVaultKeyBytes) {
+    if (showPreAuthAbout) {
+      return (
+        <MotionConfig reducedMotion="user">
+          <div className="min-h-screen bg-white text-slate-900">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+              <AboutGuideView onBack={() => setShowPreAuthAbout(false)} />
+            </div>
+          </div>
+        </MotionConfig>
+      );
+    }
+
     return (
       <MotionConfig reducedMotion="user">
         <VaultUnlockScreen
@@ -1099,6 +1117,7 @@ function VaultApp() {
           onCreateVault={handleCreateVault}
           onLoadDemoPersona={handleLoadDemoPersona}
           onResetVault={handleResetVault}
+          onOpenAboutGuide={() => setShowPreAuthAbout(true)}
         />
       </MotionConfig>
     );
@@ -1259,10 +1278,21 @@ function VaultApp() {
                 onSavePolicy={handleSavePolicy}
                 onDeletePolicy={handleDeletePolicy}
               />
-            ) : (
+            ) : activeSection === 'audit' ? (
               <AuditAndOutboxView
+                user={dbState.user}
+                nominees={dbState.nominees}
+                policies={dbState.policies}
+                vaultItemsCount={dbState.vaultItems.length}
                 auditLogs={dbState.auditLogs}
                 notifications={dbState.notifications}
+              />
+            ) : (
+              <AboutGuideView
+                onNavigateSection={(section) => {
+                  setActivePersona({ kind: 'OWNER' });
+                  setActiveSection(section);
+                }}
               />
             )}
           </motion.div>
@@ -1316,6 +1346,56 @@ function VaultApp() {
 }
 
 export default function App() {
+  const [setupStatus, setSetupStatus] = useState<SetupStatusData | null>(null);
+  const [setupChecked, setSetupChecked] = useState(false);
+
+  const loadSetupStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/setup/status', { cache: 'no-store' });
+      if (res.ok) {
+        const data = (await res.json()) as SetupStatusData;
+        setSetupStatus(data);
+        if (
+          data.initialized &&
+          typeof window !== 'undefined' &&
+          window.location.pathname.replace(/\/+$/, '').startsWith('/setup')
+        ) {
+          window.history.replaceState({}, '', '/');
+        }
+      } else {
+        setSetupStatus({ initialized: true });
+      }
+    } catch {
+      setSetupStatus({ initialized: true });
+    } finally {
+      setSetupChecked(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSetupStatus();
+  }, [loadSetupStatus]);
+
+  const handleSetupCompleted = useCallback(() => {
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      window.history.replaceState({}, '', '/');
+    }
+    setSetupStatus({ initialized: true });
+  }, []);
+
+  // Strict one-time gate: setup UI ONLY exists when the server is unconfigured.
+  // Once initialized, setup can never appear again.
+  if (setupChecked && setupStatus && setupStatus.initialized === false) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <FirstTimeSetupWizard
+          status={setupStatus}
+          onSetupCompleted={handleSetupCompleted}
+        />
+      </MotionConfig>
+    );
+  }
+
   return (
     <AuthProvider>
       <VaultApp />

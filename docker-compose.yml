@@ -1,0 +1,71 @@
+# =============================================================================
+# Aeterna Vault — Hands-Free Docker Compose Stack
+#
+# Mode 1: External Managed DB (OCI HeatWave MySQL / Google Cloud SQL):
+#   docker compose up -d
+#
+# Mode 2: All-in-one Local MySQL 8.4 (auto-initializes 11 tables + 26 indexes):
+#   docker compose --profile local-mysql up -d
+#
+# Mode 3: All-in-one Local PostgreSQL 16:
+#   docker compose --profile local-postgres up -d
+# =============================================================================
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aeterna-vault
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+
+  mysql:
+    image: mysql:8.4
+    container_name: aeterna-mysql
+    profiles: ["local-mysql"]
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-change_me_root_password}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-aeterna_vault}"
+      MYSQL_USER: "${MYSQL_USER:-aeterna_app}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-change_me_app_password}"
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - aeterna_mysql_data:/var/lib/mysql
+      - ./database/mysql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-change_me_root_password}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: aeterna-postgres
+    profiles: ["local-postgres"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${SQL_DB_NAME:-aeterna_vault}"
+      POSTGRES_USER: "${SQL_USER:-aeterna_app}"
+      POSTGRES_PASSWORD: "${SQL_PASSWORD:-change_me_app_password}"
+    ports:
+      - "5432:5432"
+    volumes:
+      - aeterna_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_USER:-aeterna_app} -d ${SQL_DB_NAME:-aeterna_vault}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  aeterna_mysql_data:
+  aeterna_pg_data:

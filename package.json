@@ -1,15 +1,23 @@
 {
-  "name": "react-example",
+  "name": "aeterna-vault",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.8.0",
+  "author": "Koushik Chalasani <koushik.ch7@gmail.com>",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server.ts",
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "verify:license": "node scripts/verify-license.mjs",
+    "install:quick": "bash install.sh",
+    "db:optimize:mysql": "node scripts/migrate-mysql-scale.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "npx tsx --test src/crypto/shamirService.test.ts src/crypto/vaultCrypto.test.ts src/crypto/auditVerifier.test.ts src/engine/escalationEngine.test.ts src/utils/visualMetrics.test.ts src/db/vaultValidation.test.ts src/db/scaleUtils.test.ts src/db/adapter.test.ts src/db/setupWorkflow.test.ts src/server/firstTimeSetup.test.ts src/config/provenance.test.ts server/routes.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -24,6 +32,7 @@
     "firebase-admin": "^14.6.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
+    "mysql2": "^3.26.5",
     "pg": "^8.23.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",

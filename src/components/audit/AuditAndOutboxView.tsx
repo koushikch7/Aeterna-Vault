@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertOctagon,
   Bell,
+  CheckCircle2,
+  Download,
   Link2,
   Mail,
   MessageCircle,
@@ -10,17 +12,71 @@ import {
   ShieldCheck,
   Smartphone,
 } from 'lucide-react';
-import type { AuditLogEntry, NotificationMessage } from '../../types/vault';
+import {
+  generateFamilyCustodyBriefing,
+  verifyAuditChain,
+  type AuditChainVerificationResult,
+} from '../../crypto/auditVerifier';
+import type {
+  AuditLogEntry,
+  NomineeRecord,
+  NotificationMessage,
+  ReleasePolicyRecord,
+  UserProfile,
+} from '../../types/vault';
 import { formatDateTime } from '../../utils/formatters';
 import { EASE_OUT_EXPO } from '../visuals/VaultInfographics';
 
 interface AuditAndOutboxViewProps {
+  user: UserProfile;
+  nominees: NomineeRecord[];
+  policies: ReleasePolicyRecord[];
+  vaultItemsCount: number;
   auditLogs: AuditLogEntry[];
   notifications: NotificationMessage[];
 }
 
-export function AuditAndOutboxView({ auditLogs, notifications }: AuditAndOutboxViewProps) {
+export function AuditAndOutboxView({
+  user,
+  nominees,
+  policies,
+  vaultItemsCount,
+  auditLogs,
+  notifications,
+}: AuditAndOutboxViewProps) {
   const [tab, setTab] = useState<'outbox' | 'audit'>('outbox');
+  const [verifying, setVerifying] = useState(false);
+  const [chainProof, setChainProof] = useState<AuditChainVerificationResult | null>(null);
+
+  const handleVerifyChain = async () => {
+    setVerifying(true);
+    try {
+      const result = await verifyAuditChain(auditLogs);
+      setChainProof(result);
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleDownloadFamilyBriefing = () => {
+    const content = generateFamilyCustodyBriefing({
+      user,
+      nominees,
+      policies,
+      vaultItemsCount,
+      ledgerHeadHash: auditLogs[0]?.integrityHash ?? null,
+      generatedAtMs: Date.now(),
+    });
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Aeterna_Family_Custody_Briefing_${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const getSeverityMeta = (severity: NotificationMessage['severity']) => {
     switch (severity) {
@@ -132,6 +188,48 @@ export function AuditAndOutboxView({ auditLogs, notifications }: AuditAndOutboxV
               {notifications.length} sent
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Cryptographic Chain Verifier & Zero-Secret Family Custody Briefing Actions */}
+      <div className="border border-slate-200 bg-slate-50/70 rounded-lg px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs min-w-0">
+          {chainProof ? (
+            chainProof.valid ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-800">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                Cryptographic Proof Verified: all {chainProof.verifiedCount}/{chainProof.totalChecked} SHA-256 ledger links are intact from genesis.
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 font-medium text-red-700">
+                <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
+                Integrity mismatch detected at entry {chainProof.brokenEntryId} (position #{(chainProof.brokenChronologicalIndex ?? 0) + 1}).
+              </span>
+            )
+          ) : (
+            <span className="text-slate-600">
+              Independently verify every SHA-256 audit link in-browser or download a zero-secret Family Custody Briefing for your physical estate folder.
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => void handleVerifyChain()}
+            disabled={verifying}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-800 hover:border-blue-600 hover:text-blue-700 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+            {verifying ? 'Verifying Chain…' : 'Verify SHA-256 Chain'}
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadFamilyBriefing}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            Download Family Custody Card
+          </button>
         </div>
       </div>
 

@@ -7,6 +7,9 @@ import type { DecryptedVaultItem, NomineeKeyShare, NomineeRecord } from '../../t
 import { formatBytes, formatDateTime, getItemTypeLabel } from '../../utils/formatters';
 import { EASE_OUT_EXPO, ShamirKeySplitVisual } from '../visuals/VaultInfographics';
 
+const SAFE_INLINE_IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+const SAFE_INLINE_PREVIEW_MIMES = new Set(['application/pdf', ...SAFE_INLINE_IMAGE_MIMES]);
+
 interface ItemInspectorModalProps {
   item: DecryptedVaultItem;
   masterVaultKeyBytes: Uint8Array;
@@ -53,7 +56,10 @@ export function ItemInspectorModal({
         const plainBytes = await decryptBytesWithKey(encryptedBytes, fileMeta.fileIvB64, dek);
         if (cancelled) return;
         const ab = new Uint8Array(plainBytes).buffer;
-        const blob = new Blob([ab], { type: fileMeta.mimeType });
+        const safeBlobType = SAFE_INLINE_PREVIEW_MIMES.has(fileMeta.mimeType)
+          ? fileMeta.mimeType
+          : 'application/octet-stream';
+        const blob = new Blob([ab], { type: safeBlobType });
         activeUrl = URL.createObjectURL(blob);
         setDecryptedDocUrl(activeUrl);
       } catch (err) {
@@ -305,7 +311,7 @@ export function ItemInspectorModal({
                           className="w-full h-80 rounded border border-slate-200 bg-white"
                         />
                       )}
-                      {decryptedDocUrl && item.record.fileMeta.mimeType.startsWith('image/') && (
+                      {decryptedDocUrl && SAFE_INLINE_IMAGE_MIMES.has(item.record.fileMeta.mimeType) && (
                         <img
                           src={decryptedDocUrl}
                           alt={item.record.fileMeta.fileName}

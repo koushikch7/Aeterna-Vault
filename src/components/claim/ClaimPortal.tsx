@@ -207,8 +207,15 @@ export function ClaimPortal({
                   reconstructedDek
                 );
                 const ab = new Uint8Array(plainBytes).buffer;
+                const safeMime =
+                  itemRecord.fileMeta.mimeType === 'application/pdf' ||
+                  ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(
+                    itemRecord.fileMeta.mimeType
+                  )
+                    ? itemRecord.fileMeta.mimeType
+                    : 'application/octet-stream';
                 decryptedFileUrl = URL.createObjectURL(
-                  new Blob([ab], { type: itemRecord.fileMeta.mimeType })
+                  new Blob([ab], { type: safeMime })
                 );
                 createdUrls.push(decryptedFileUrl);
               }

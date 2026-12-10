@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  constantTimeEqual,
   createMasterVaultCredentials,
   unlockMasterVault,
   generateSymmetricKeyBytes,
@@ -115,4 +116,11 @@ test('End-to-end RSA-OAEP nominee share wrapping, unwrapping, and Shamir DEK rec
 
   const digest = await sha256Hex('proof-certificate');
   assert.equal(digest.length, 64);
+});
+
+test('constantTimeEqual matches identical digests and rejects mismatched or different-length strings', () => {
+  assert.equal(constantTimeEqual('abc123==', 'abc123=='), true);
+  assert.equal(constantTimeEqual('abc123==', 'abc124=='), false);
+  assert.equal(constantTimeEqual('short', 'shorter'), false);
+  assert.equal(constantTimeEqual('', ''), true);
 });

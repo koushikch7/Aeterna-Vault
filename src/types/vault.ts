@@ -272,7 +272,7 @@ export type ActivePersona =
   | { kind: 'NOMINEE'; nomineeId: string }
   | { kind: 'PUBLIC_VIEWER'; slug?: string };
 
-export type AppSection = 'vault' | 'nominees' | 'policies' | 'claims' | 'audit';
+export type AppSection = 'vault' | 'nominees' | 'policies' | 'claims' | 'audit' | 'about';
 
 export interface StorageAdapter {
   loadState(): Promise<VaultDatabaseState>;
